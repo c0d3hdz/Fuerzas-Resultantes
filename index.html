@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Document</title>
+        <link rel="stylesheet" href="style.css" />
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Onest:wght@421&display=swap');
+        </style>
+    </head>
+    <body>
+        <div>
+            <h1>Calculadora de Fuerzas</h1>
+            <div>
+                <label for="Input_fuerzas" class="label"> Datos de la Fuerza</label>
+                <input type="number" name="Newtons" id="Newtons" placeholder="Numero de Newtons" /><br />
+                <input type="number" name="Angulo" id="Angulo" placeholder="Angulo en Grados" />
+                <button onclick="Agregar_Fuerza()">Agregar Fuerza ➕</button>
+            </div>
+            <div>
+                <label for="table" class="label">Fuerzas</label>
+                <table id="table">
+                    <thead>
+                        <tr>
+                            <th>Newtons (N)</th>
+                            <th>Angulo (°)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="contenidoTabla"></tbody>
+                </table>
+                <br />
+                <button onclick="Calcular_Componentes()">Calcular Componentes</button>
+                <h3>Componentes</h3>
+                <span><p id="resultado_fuerzaX">Componente en X:</p></span>
+                <span><p id="resultado_fuerzaY">Componente en Y:</p></span>
+                <h3>Fuerza Resultante:</h3>
+                <span><p id="resultado_fuerzaR"></p></span>
+            </div>
+        </div>
+    </body>
+    <script>
+        var listadefuerzas = []
+        function Agregar_Fuerza() {
+            if (document.getElementById('Newtons').value === '' || document.getElementById('Angulo').value === '') {
+                alert('Por favor, complete todos los campos')
+                return
+            } else if (document.getElementById('Angulo').value < 0 || document.getElementById('Angulo').value > 360) {
+                alert('El angulo debe estar entre 0 y 360 grados')
+                return
+            } else if (document.getElementById('Newtons').value <= 0) {
+                alert('La fuerza debe ser un valor positivo')
+                return
+            } else {
+                let Newtons = document.getElementById('Newtons').value
+                let Angulo = document.getElementById('Angulo').value
+                console.log(Newtons, Angulo)
+                Guardar_Fuerza(Newtons, Angulo)
+                document.getElementById('Newtons').value = ''
+                document.getElementById('Angulo').value = ''
+                Mostrar_Fuerzas()
+            }
+        }
+        function Guardar_Fuerza(Newtons, Angulo) {
+            listadefuerzas.push({ Newtons, Angulo })
+            console.log(listadefuerzas)
+        }
+        function Mostrar_Fuerzas() {
+            let contenidoTabla = document.getElementById('contenidoTabla')
+            contenidoTabla.innerHTML = ''
+            listadefuerzas.forEach(fuerza => {
+                let fila = document.createElement('tr')
+                let newtons = document.createElement('td')
+                newtons.textContent = fuerza.Newtons + 'N'
+                let angulo = document.createElement('td')
+                angulo.textContent = fuerza.Angulo + '°'
+                fila.appendChild(newtons)
+                fila.appendChild(angulo)
+                contenidoTabla.appendChild(fila)
+            })
+        }
+        function Calcular_Componentes() {
+            let componeteenX = 0
+            let componenteenY = 0
+            listadefuerzas.forEach(fuerza => {
+                componeteenX += fuerza.Newtons * Math.cos((fuerza.Angulo * Math.PI) / 180)
+                componenteenY += fuerza.Newtons * Math.sin((fuerza.Angulo * Math.PI) / 180)
+            })
+            console.log('Componente en X: ' + componeteenX + 'N')
+            console.log('Componente en Y: ' + componenteenY + 'N')
+            document.getElementById('resultado_fuerzaX').innerText = 'Componente en X: ' + componeteenX.toFixed(2) + 'N'
+            document.getElementById('resultado_fuerzaY').innerText =
+                'Componente en Y: ' + componenteenY.toFixed(2) + 'N'
+            let resultante = Math.sqrt(componeteenX ** 2 + componenteenY ** 2)
+            document.getElementById('resultado_fuerzaR').innerText = resultante.toFixed(2) + 'N'
+            console.log('Fuerza Resultante: ' + resultante + 'N')
+        }
+    </script>
+</html>
